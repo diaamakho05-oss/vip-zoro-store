@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VIP ZORO STORE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root { --gold: linear-gradient(135deg, #bf953f, #fcf6ba, #b38728, #fcf6ba, #aa771c); --dark: #050505; }
+        body { font-family: 'Cairo', sans-serif; margin: 0; background: var(--dark); color: white; padding-bottom: 90px; overflow-x: hidden; }
+        .gold-txt { background: var(--gold); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 900; }
+        header { text-align: center; padding: 25px; border-bottom: 2px solid #bf953f44; background: #000; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
+        
+        nav { display: flex; justify-content: space-around; background: rgba(0,0,0,0.95); padding: 15px; position: fixed; bottom: 0; width: 100%; border-top: 1px solid #222; z-index: 1000; }
+        nav div { font-size: 24px; color: #555; cursor: pointer; transition: 0.3s; }
+        nav div.active { color: #bf953f; text-shadow: 0 0 10px #bf953f; }
+
+        .section-title { border-right: 4px solid #bf953f; padding-right: 10px; margin: 25px 15px 10px; font-weight: 900; color: #fcf6ba; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; padding: 0 15px; }
+        .card { background: #111; border: 1px solid #222; border-radius: 12px; padding: 12px; text-align: center; transition: 0.3s; }
+        .card:hover { border-color: #bf953f; transform: translateY(-3px); }
+        
+        button { background: var(--gold); border: none; padding: 10px; border-radius: 8px; font-weight: bold; color: #000; cursor: pointer; width: 100%; font-family: 'Cairo'; margin-top: 8px; transition: 0.2s; }
+        button:active { transform: scale(0.95); }
+        .btn-wa { background: #25d366 !important; color: white !important; font-size: 18px; margin-top: 15px; }
+        
+        .page { display: none; animation: fadeIn 0.4s; }
+        .show { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .payment-box { background: #111; padding: 15px; border-radius: 15px; border: 1px solid #222; margin: 15px 20px; text-align: center; }
+        .copy-tag { background: #222; padding: 10px; border-radius: 8px; margin: 8px 0; display: flex; justify-content: space-between; align-items: center; border: 1px solid #333; cursor: pointer; transition: 0.3s; }
+        .copy-tag:hover { border-color: #bf953f; background: #1a1a1a; }
+
+        .cart-row { display: flex; justify-content: space-between; padding: 10px; background: #1a1a1a; margin-bottom: 5px; border-radius: 8px; border-left: 3px solid #bf953f; }
+        input { width: 100%; padding: 12px; margin: 10px 0; border-radius: 10px; border: 1px solid #333; background: #000; color: white; text-align: center; font-family: 'Cairo'; box-sizing: border-box; }
+    </style>
+</head>
+<body>
+
+<header><h1 class="gold-txt">VIP ZORO STORE</h1></header>
+
+<div id="home" class="page show">
+    <h3 class="section-title">💎 باقات فري فاير (+0.5$)</h3>
+    <div class="grid" id="ffList"></div>
+
+    <h3 class="section-title">💰 باقات ببجي (+0.5$)</h3>
+    <div class="grid" id="pubgList"></div>
+
+    <h3 class="section-title">👑 اشتراكات VIP</h3>
+    <div class="grid" id="vipList"></div>
+</div>
+
+<div id="cart" class="page">
+    <h2 class="gold-txt" style="text-align:center;">🛒 سلة المشتريات</h2>
+    <div id="itemsList" style="padding:0 20px;"></div>
+    
+    <div style="padding: 0 20px;">
+        <input type="number" id="player_id" placeholder="أدخل ID اللاعب هنا">
+        <h3 style="text-align: center;">المجموع: <span id="total_price" class="gold-txt">0.00</span>$</h3>
+    </div>
+
+    <div class="payment-box">
+        <h4 class="gold-txt" style="margin-top:0;">💳 معلومات الدفع</h4>
+        <p style="font-size: 12px; color: #888; margin-bottom: 5px;">اضغط على الخانة للنسخ التلقائي:</p>
+        
+        <div class="copy-tag" onclick="copyTxt('401734243', 'رقم ماي كاشي')">
+            <span style="font-size: 14px;">📞 ماي كاشي: <b>401734243</b></span>
+            <small style="color:#bf953f;'>نسخ 📋</small>
+        </div>
+
+        <div class="copy-tag" onclick="copyTxt('diaamakho05@gmail.com', 'إيميل باي بال')">
+            <span style="font-size: 13px;">📩 PayPal: <b>diaamakho05@gmail.com</b></span>
+            <small style="color:#bf953f;'>نسخ 📋</small>
+        </div>
+    </div>
+
+    <div style="padding: 0 20px;">
+        <button class="btn-wa" onclick="sendToWA()">🚀 تأكيد الطلب عبر واتساب</button>
+    </div>
+</div>
+
+<nav>
+    <div onclick="tab('home', this)" class="active">🏠</div>
+    <div onclick="tab('cart', this)">🛒</div>
+</nav>
+
+<script>
+    const CONFIG = { PHONE: "9720525049671" };
+
+    // قائمة البيانات
+    const ff = [
+        { n: "100 💎", p: 1.5 }, { n: "210 💎", p: 2.5 },
+        { n: "530 💎", p: 5.5 }, { n: "1080 💎", p: 10.5 },
+        { n: "2200 💎", p: 20.5 }
+    ];
+
+    const pubg = [
+        { n: "60 💰", p: 1.5 }, { n: "325 💰", p: 5.5 },
+        { n: "660 💰", p: 10.5 }, { n: "1800 💰", p: 25.5 },
+        { n: "3850 💰", p: 50.5 }
+    ];
+
+    const vips = [
+        { n: "VIP أسبوعي 👑", p: 5.5 }, { n: "VIP شهري 👑", p: 20.5 }
+    ];
+
+    let basket = [];
+
+    // وظيفة عرض المنتجات
+    function render(data, targetId) {
+        const el = document.getElementById(targetId);
+        data.forEach(x => {
+            el.innerHTML += `<div class="card">
+                <div style="font-size:13px; font-weight:bold; height:35px; overflow:hidden;">${x.n}</div>
+                <div class="gold-txt" style="font-size:18px;">${x.p}$</div>
+                <button onclick="add('${x.n}', ${x.p})">إضافة</button>
+            </div>`;
+        });
+    }
+
+    // إضافة للسلة
+    function add(n, p) { 
+        basket.push({n, p}); 
+        update(); 
+        // تنبيه صغير بدل Alert المزعج (اختياري)
+        console.log("Added: " + n);
+    }
+
+    // تحديث السلة والمجموع
+    function update() {
+        const list = document.getElementById('itemsList');
+        let total = 0; 
+        list.innerHTML = "";
+        basket.forEach((i, index) => { 
+            total += i.p; 
+            list.innerHTML += `<div class="cart-row">
+                <span>${i.n}</span>
+                <span><b>${i.p}$</b> <span onclick="removeItem(${index})" style="color:red; margin-right:10px; cursor:pointer;">✕</span></span>
+            </div>`; 
+        });
+        document.getElementById('total_price').innerText = total.toFixed(2);
+    }
+
+    // حذف منتج من السلة
+    function removeItem(index) {
+        basket.splice(index, 1);
+        update();
+    }
+
+    // وظيفة النسخ
+    function copyTxt(val, name) {
+        navigator.clipboard.writeText(val).then(() => {
+            alert("تم نسخ " + name + " ✅");
+        });
+    }
+
+    // إرسال للواتساب
+    function sendToWA() {
+        let id = document.getElementById('player_id').value;
+        if(!id) return alert("يرجى إدخال ID اللاعب أولاً!");
+        if(basket.length === 0) return alert("السلة فارغة!");
+
+        let m = `طلب جديد ZORO STORE ⚡%0AID: ${id}%0Aالمنتجات:%0A`;
+        basket.forEach(i => m += `- ${i.n}%0A`);
+        m += `------------------%0AMجموع المبلغ: ${document.getElementById('total_price').innerText}$%0Aجاري إرسال إثبات الدفع..`;
+        window.open(`https://wa.me/${CONFIG.PHONE}?text=${m}`);
+    }
+
+    // التبديل بين الصفحات
+    function tab(id, el) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('show'));
+        document.getElementById(id).classList.add('show');
+        document.querySelectorAll('nav div').forEach(d => d.classList.remove('active'));
+        el.classList.add('active');
+    }
+
+    // تشغيل المتجر
+    render(ff, 'ffList'); 
+    render(pubg, 'pubgList'); 
+    render(vips, 'vipList');
+</script>
+</body>
+</html>
